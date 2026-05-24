@@ -1,0 +1,88 @@
+@startuml LikeHeroToZero_Datenbank
+
+' ==========================================
+' ER-Diagramm: Like Hero To Zero
+' Fallstudie IPWA02-01
+' ==========================================
+
+skinparam entity {
+    BackgroundColor white
+    BorderColor black
+    ArrowColor black
+}
+
+skinparam relationship {
+    Color black
+    ArrowColor black
+}
+
+skinparam defaultFontName "Inter"
+skinparam shadowing false
+
+entity "countries" {
+    *code : VARCHAR(20) <<PK>>
+    --
+    name : VARCHAR(255) <<NN>>
+}
+
+entity "users" {
+    *id : BIGINT <<PK, AI>>
+    --
+    username : VARCHAR(255) <<NN, UQ>>
+    password : VARCHAR(255) <<NN>>
+}
+
+entity "emissions" {
+    *id : BIGINT <<PK, AI>>
+    --
+    year : INT <<NN>>
+    co2_amount : DOUBLE <<NN>>
+    *country_code : VARCHAR(20) <<FK, NN>>
+    *submitted_by : BIGINT <<FK>>
+}
+
+entity "emissions_change_requests" {
+    *id : BIGINT <<PK, AI>>
+    --
+    type : ENUM('EDIT','DELETE') <<NN>>
+    *emission_id : BIGINT <<FK, NN>>
+    *requested_by : BIGINT <<FK, NN>>
+    new_year : INT
+    new_co2_amount : DOUBLE
+    new_country_code : VARCHAR(20) <<FK>>
+}
+
+' Relationships
+countries ||--o{ emissions : "1:N"
+users ||--o{ emissions : "1:N (submittedBy)"
+emissions ||--o{ emissions_change_requests : "1:N"
+users ||--o{ emissions_change_requests : "1:N (requestedBy)"
+countries ||--o{ emissions_change_requests : "1:N (newCountry)"
+
+note bottom of countries
+  Stammdaten der Länder
+  - Code: ISO-3166 (z.B. "DE", "US", "WLD")
+  - WLD = World (globaler Durchschnitt)
+end note
+
+note bottom of users
+  Registrierte Benutzer
+  - Passwort: PBKDF2-gehasht
+  - Username: eindeutig
+end note
+
+note bottom of emissions
+  CO₂-Emissionsdaten
+  - Jahr: 1990-2024
+  - CO₂: in Kilotonnen (kt)
+  - submitted_by: NULL bei Initialdaten
+end note
+
+note bottom of emissions_change_requests
+  Änderungsanträge
+  - EDIT: Änderung eines Datensatzes
+  - DELETE: Löschung eines Datensatzes
+  - new_*-Felder: neue Werte
+end note
+
+@enduml

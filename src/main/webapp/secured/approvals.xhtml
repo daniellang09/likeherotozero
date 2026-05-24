@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Review Requests – Like Hero To Zero</title>
+    <h:outputStylesheet name="css/style.css" />
+</h:head>
+<h:body>
+    <div class="page-wrapper">
+
+        <div class="nav-bar">
+            <span class="nav-brand">Like Hero To Zero</span>
+            <div class="nav-links">
+                <h:link value="Öffentliche Daten" outcome="/index" />
+                <h:link value="Dashboard" outcome="/secured/add_data" />
+                <h:form style="display:inline">
+                    <h:commandLink value="Abmelden" action="#{loginBean.logout}" styleClass="btn-link" />
+                </h:form>
+            </div>
+        </div>
+
+        <div class="hero">
+            <h1>Anfragen prüfen</h1>
+            <p>Andere Wissenschaftler möchten Daten bearbeiten oder löschen, die Sie erstellt haben. Prüfen und
+                genehmigen oder lehnen Sie deren Anfragen ab.</p>
+        </div>
+
+        <h:panelGroup rendered="#{approvalBean.loggedIn}">
+            <div class="card">
+                <div class="card-header">
+                    <h2>Ausstehende Anfragen zu Ihren Daten</h2>
+                </div>
+
+                <h:panelGroup rendered="#{empty approvalBean.pendingRequests}">
+                    <p style="color: var(--color-text-secondary); text-align: center; padding: 20px;">
+                        Keine ausstehenden Anfragen.
+                    </p>
+                </h:panelGroup>
+
+                <h:dataTable value="#{approvalBean.pendingRequests}" var="r"
+                    rendered="#{not empty approvalBean.pendingRequests}">
+                    <h:column>
+                        <f:facet name="header">Typ</f:facet>
+                        <h:panelGroup rendered="#{r.edit}">
+                            <span style="color: #d97706; font-weight: 600;">Bearbeiten</span>
+                        </h:panelGroup>
+                        <h:panelGroup rendered="#{r.delete}">
+                            <span style="color: var(--color-error); font-weight: 600;">Löschen</span>
+                        </h:panelGroup>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Angefragt von</f:facet>
+                        #{r.requestedBy.username}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Originaldaten</f:facet>
+                        #{r.emission.country.name} — #{r.emission.year} — #{r.emission.co2Amount} Mt
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Vorgeschlagene Änderungen</f:facet>
+                        <h:panelGroup rendered="#{r.edit}">
+                            #{r.newCountry.name} — #{r.newYear} — #{r.newCo2Amount} Mt
+                        </h:panelGroup>
+                        <h:panelGroup rendered="#{r.delete}">
+                            <span style="color: var(--color-text-secondary); font-style: italic;">Löschung
+                                angefragt</span>
+                        </h:panelGroup>
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Aktionen</f:facet>
+                        <h:form>
+                            <h:commandButton value="Genehmigen" action="#{approvalBean.approve(r.id)}"
+                                styleClass="btn-primary" style="padding:6px 14px; font-size:0.8rem;" />
+                            <h:commandButton value="Ablehnen" action="#{approvalBean.reject(r.id)}"
+                                styleClass="btn-secondary"
+                                style="padding:6px 14px; font-size:0.8rem; margin-left:6px;" />
+                        </h:form>
+                    </h:column>
+                </h:dataTable>
+            </div>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{!approvalBean.loggedIn}">
+            <div class="card">
+                <div class="access-denied">
+                    <p>Sie müssen angemeldet sein, um auf diese Seite zugreifen zu können.</p>
+                    <h:link value="Anmelden" outcome="/login" styleClass="btn-primary"
+                        style="padding:10px 32px; text-decoration:none;" />
+                </div>
+            </div>
+        </h:panelGroup>
+
+    </div>
+</h:body>
+
+</html>

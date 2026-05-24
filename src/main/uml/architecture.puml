@@ -1,0 +1,213 @@
+@startuml LikeHeroToZero_Architektur
+
+' ==========================================
+' UML-Klassendiagramm: Like Hero To Zero
+' Fallstudie IPWA02-01
+' ==========================================
+
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam defaultFontName "Inter"
+skinparam shadowing false
+
+' Packages
+package "Präsentationsschicht (JSF/CDI)" {
+    class LoginBean {
+        -username: String
+        -password: String
+        -currentUser: User
+        +login(): String
+        +logout(): String
+        +isLoggedIn(): boolean
+    }
+
+    class PublicBean {
+        -selectedCountryCode: String
+        +getEmissions(): List<Emission>
+        +getAvailableCountries(): List<Country>
+        +getChartLabelsJson(): String
+        +getChartDatasetsJson(): String
+    }
+
+    class EditorBean {
+        -countryCode: String
+        -year: Integer
+        -co2Amount: Double
+        -editId: Long
+        +addEmission(): String
+        +loadEmission(): void
+        +submitEdit(): String
+        +requestDelete(id: Long): String
+        +isEditingOwnData(): boolean
+    }
+
+    class ApprovalBean {
+        +getPendingRequests(): List<EmissionChangeRequest>
+        +getPendingCount(): long
+        +approve(id: Long): String
+        +reject(id: Long): String
+    }
+}
+
+package "Geschäftsschicht (EJB)" {
+    class EmissionService {
+        -EntityManager: EntityManager
+        +findLatestApprovedPerCountry(): List<Emission>
+        +findLatestApprovedByCountryCode(code: String): List<Emission>
+        +findAllApprovedByCountryCode(code: String): List<Emission>
+        +findAll(): List<Emission>
+        +findById(id: Long): Emission
+        +save(emission: Emission): void
+        +directEdit(id: Long, year: Integer, co2: Double, country: Country): void
+        +directDelete(id: Long): void
+        +findAllCountries(): List<Country>
+        +findCountryByCode(code: String): Country
+        +findRequestsForOwner(owner: User): List<EmissionChangeRequest>
+        +countRequestsForOwner(owner: User): long
+        +submitEditRequest(emission: Emission, user: User, year: Integer, co2: Double, country: Country): void
+        +submitDeleteRequest(emission: Emission, user: User): void
+        +approveRequest(requestId: Long): void
+        +rejectRequest(requestId: Long): void
+    }
+
+    class UserService {
+        -EntityManager: EntityManager
+        -passwordHash: Pbkdf2PasswordHash
+        +findByUsername(username: String): User
+        +create(user: User): void
+    }
+}
+
+package "Persistenzschicht (JPA Entities)" {
+    class User {
+        -id: Long
+        -username: String
+        -password: String
+        +getId(): Long
+        +getUsername(): String
+        +getPassword(): String
+    }
+
+    class Country {
+        -code: String
+        -name: String
+        +getCode(): String
+        +getName(): String
+    }
+
+    class Emission {
+        -id: Long
+        -year: Integer
+        -co2Amount: Double
+        -country: Country
+        -submittedBy: User
+        +getYear(): Integer
+        +getCo2Amount(): Double
+        +getCountry(): Country
+        +getSubmittedBy(): User
+    }
+
+    class ChangeRequestType {
+        <<Enumeration>>
+        EDIT
+        DELETE
+    }
+
+    class EmissionChangeRequest {
+        -id: Long
+        -type: ChangeRequestType
+        -emission: Emission
+        -requestedBy: User
+        -newYear: Integer
+        -newCo2Amount: Double
+        -newCountry: Country
+        +getType(): ChangeRequestType
+        +getEmission(): Emission
+        +getRequestedBy(): User
+        +getNewYear(): Integer
+        +getNewCo2Amount(): Double
+        +getNewCountry(): Country
+        +isEdit(): boolean
+        +isDelete(): boolean
+    }
+}
+
+package "Security" {
+    class ApplicationConfig {
+        -identityStore: DataSourceIdentityStore
+    }
+
+    class SecurityContext {
+        +authenticate(request: HttpServletRequest, response: HttpServletResponse, params: AuthenticationParameters): AuthenticationStatus
+    }
+}
+
+' Relationships - Beans to Services
+LoginBean --> UserService : injects
+LoginBean --> SecurityContext : injects
+PublicBean --> EmissionService : injects
+EditorBean --> EmissionService : injects
+EditorBean --> LoginBean : injects
+ApprovalBean --> EmissionService : injects
+ApprovalBean --> LoginBean : injects
+
+' Relationships - Services to Entities
+EmissionService ..> Emission : manages
+EmissionService ..> Country : manages
+EmissionService ..> EmissionChangeRequest : manages
+UserService ..> User : manages
+
+' Relationships - Entities
+Emission "1" *-- "1" Country : country
+Emission "1" *-- "0..1" User : submittedBy
+EmissionChangeRequest "1" *-- "1" Emission : emission
+EmissionChangeRequest "1" *-- "1" User : requestedBy
+EmissionChangeRequest "1" *-- "0..1" Country : newCountry
+EmissionChangeRequest ..> ChangeRequestType : type
+
+' Scopes
+note top of LoginBean
+  @SessionScoped
+end note
+
+note top of PublicBean
+  @RequestScoped
+end note
+
+note top of EditorBean
+  @ViewScoped
+end note
+
+note top of ApprovalBean
+  @RequestScoped
+end note
+
+note top of EmissionService
+  @Stateless
+end note
+
+note top of UserService
+  @Stateless
+end note
+
+note top of User
+  Entity
+  Table: users
+end note
+
+note top of Country
+  Entity
+  Table: countries
+end note
+
+note top of Emission
+  Entity
+  Table: emissions
+end note
+
+note top of EmissionChangeRequest
+  Entity
+  Table: emissions_change_requests
+end note
+
+@enduml

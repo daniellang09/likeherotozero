@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Scientist Dashboard – Like Hero To Zero</title>
+    <h:outputStylesheet name="css/style.css" />
+</h:head>
+<h:body>
+    <div class="page-wrapper">
+
+        <div class="nav-bar">
+            <span class="nav-brand">Like Hero To Zero</span>
+            <div class="nav-links">
+                <h:link value="Öffentliche Daten" outcome="/index" />
+                <h:link value="Anfragen prüfen" outcome="/secured/approvals" />
+                <h:form style="display:inline">
+                    <h:commandLink value="Abmelden" action="#{loginBean.logout}" styleClass="btn-link" />
+                </h:form>
+            </div>
+        </div>
+
+        <h:panelGroup rendered="#{loginBean.loggedIn}">
+
+            <div class="hero">
+                <h1>Wissenschaftler-Dashboard</h1>
+                <p>Fügen Sie neue Daten hinzu, bearbeiten oder löschen Sie bestehende Einträge. Änderungen an Daten
+                    anderer Wissenschaftler erfordern deren Genehmigung.</p>
+            </div>
+
+            <!-- Add New Data -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Neue Emission hinzufügen</h2>
+                </div>
+                <h:form>
+                    <div class="filter-row">
+                        <label>Land:</label>
+                        <h:selectOneMenu value="#{editorBean.countryCode}">
+                            <f:selectItems value="#{editorBean.availableCountries}" var="c" itemValue="#{c.code}"
+                                itemLabel="#{c.name}" />
+                        </h:selectOneMenu>
+
+                        <label>Jahr:</label>
+                        <h:inputText value="#{editorBean.year}" required="true" style="max-width:100px" />
+
+                        <label>CO2 (Mt):</label>
+                        <h:inputText value="#{editorBean.co2Amount}" required="true" style="max-width:120px" />
+                        <h:commandButton value="Daten hinzufügen" action="#{editorBean.addEmission}"
+                            styleClass="btn-primary" />
+                    </div>
+                </h:form>
+            </div>
+
+            <!-- All Data -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Alle Emissionsdaten</h2>
+                </div>
+
+                <h:panelGroup rendered="#{empty editorBean.approvedEmissions}">
+                    <p style="color: var(--color-text-secondary); text-align: center; padding: 20px;">
+                        Keine Emissionsdaten gefunden.
+                    </p>
+                </h:panelGroup>
+
+                <h:dataTable value="#{editorBean.approvedEmissions}" var="e"
+                    rendered="#{not empty editorBean.approvedEmissions}">
+                    <h:column>
+                        <f:facet name="header">Land</f:facet>
+                        #{e.country.name} (#{e.country.code})
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Jahr</f:facet>
+                        #{e.year}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">CO2 (Mt)</f:facet>
+                        #{e.co2Amount}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Erstellt von</f:facet>
+                        #{e.submittedBy.username}
+                    </h:column>
+                    <h:column>
+                        <f:facet name="header">Aktionen</f:facet>
+                        <h:link value="Bearbeiten" outcome="/secured/edit_data" styleClass="btn-primary"
+                            style="padding:4px 10px; font-size:0.8rem; text-decoration:none;">
+                            <f:param name="id" value="#{e.id}" />
+                        </h:link>
+                        <h:form style="display:inline">
+                            <h:commandButton value="Löschen" styleClass="btn-secondary"
+                                style="padding:4px 10px; font-size:0.8rem; margin-left:4px;"
+                                action="#{editorBean.requestDelete(e.id)}"
+                                onclick="return confirm('Diesen Eintrag löschen?')" />
+                        </h:form>
+                    </h:column>
+                </h:dataTable>
+            </div>
+
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{!loginBean.loggedIn}">
+            <div class="card">
+                <div class="access-denied">
+                    <p>Sie müssen angemeldet sein, um auf diese Seite zugreifen zu können.</p>
+                    <h:link value="Anmelden" outcome="/login" styleClass="btn-primary"
+                        style="padding:10px 32px; text-decoration:none;" />
+                </div>
+            </div>
+        </h:panelGroup>
+
+    </div>
+</h:body>
+
+</html>

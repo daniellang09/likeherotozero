@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Edit Emission – Like Hero To Zero</title>
+    <h:outputStylesheet name="css/style.css" />
+</h:head>
+<h:body>
+    <f:metadata>
+        <f:viewParam name="id" value="#{editorBean.editId}" />
+        <f:event type="preRenderView" listener="#{editorBean.loadEmission()}" />
+    </f:metadata>
+
+    <div class="page-wrapper-narrow">
+
+        <div class="nav-bar">
+            <span class="nav-brand">Like Hero To Zero</span>
+            <div class="nav-links">
+                <h:link value="Zurück zum Dashboard" outcome="/secured/add_data" />
+            </div>
+        </div>
+
+        <div class="hero">
+            <h1>Emission bearbeiten</h1>
+            <h:panelGroup rendered="#{editorBean.editingOwnData}">
+                <p>Das sind Ihre Daten. Änderungen werden sofort angewendet.</p>
+            </h:panelGroup>
+            <h:panelGroup rendered="#{not editorBean.editingOwnData}">
+                <p>Diese Daten gehören einem anderen Wissenschaftler. Ihre Änderungen werden als Anfrage zur Genehmigung
+                    gesendet.</p>
+            </h:panelGroup>
+        </div>
+
+        <h:panelGroup rendered="#{loginBean.loggedIn and editorBean.editId != null}">
+            <div class="card">
+                <h:form>
+                    <h:inputHidden value="#{editorBean.editId}" />
+
+                    <div class="form-group">
+                        <label>Land</label>
+                        <h:selectOneMenu value="#{editorBean.editCountryCode}">
+                            <f:selectItems value="#{editorBean.availableCountries}" var="c" itemValue="#{c.code}"
+                                itemLabel="#{c.name}" />
+                        </h:selectOneMenu>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Jahr</label>
+                        <h:inputText value="#{editorBean.editYear}" required="true" />
+                    </div>
+
+                    <div class="form-group">
+                        <label>CO2-Menge (Mt)</label>
+                        <h:inputText value="#{editorBean.editCo2Amount}" required="true" />
+                    </div>
+
+                    <div class="form-group mb-0" style="display:flex; gap:10px;">
+                        <h:commandButton
+                            value="#{editorBean.editingOwnData ? 'Änderungen speichern' : 'Änderungsanfrage senden'}"
+                            action="#{editorBean.submitEdit}" styleClass="btn-primary" style="flex:1" />
+                        <h:link value="Abbrechen" outcome="/secured/add_data" styleClass="btn-secondary"
+                            style="flex:0; text-decoration:none; text-align:center; padding:10px 24px;" />
+                    </div>
+                </h:form>
+            </div>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{!loginBean.loggedIn}">
+            <div class="card">
+                <div class="access-denied">
+                    <p>Sie müssen angemeldet sein, um auf diese Seite zugreifen zu können.</p>
+                    <h:link value="Anmelden" outcome="/login" styleClass="btn-primary"
+                        style="padding:10px 32px; text-decoration:none;" />
+                </div>
+            </div>
+        </h:panelGroup>
+
+    </div>
+</h:body>
+
+</html>

@@ -1,0 +1,50 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+
+# WildFly / Application Server
+*.war
+*.ear
+*.jar
+wildfly.log
+
+# IDE
+.idea/
+*.iml
+.vscode/settings.json
+.project
+.classpath
+.settings/
+bin/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Database
+*.sql
+*.db
+*.h2.db
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Secrets (never commit credentials!)
+*.env
+*.properties.local
+application-secrets.properties

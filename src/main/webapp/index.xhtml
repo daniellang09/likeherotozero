@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://xmlns.jcp.org/jsf/html"
+    xmlns:f="http://xmlns.jcp.org/jsf/core" xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+<h:head>
+    <title>Like Hero To Zero – CO2 Emissions</title>
+    <h:outputStylesheet name="css/style.css" />
+</h:head>
+<h:body>
+    <div class="page-wrapper">
+
+        <div class="nav-bar">
+            <span class="nav-brand">Like Hero To Zero</span>
+            <div class="nav-links">
+                <h:link value="Anmelden" outcome="login" />
+            </div>
+        </div>
+
+        <div class="hero">
+            <h1>Globale CO2-Emissionen</h1>
+            <p>Erkunden Sie öffentlich verfügbare CO2-Emissionsdaten nach Ländern.</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h2>Emissionen filtern</h2>
+            </div>
+            <h:form>
+                <div class="filter-row">
+                    <label>Land:</label>
+                    <h:selectOneMenu value="#{publicBean.selectedCountryCode}" styleClass="filter-select">
+                        <f:selectItem itemLabel="Alle Länder" itemValue="" />
+                        <f:selectItems value="#{publicBean.availableCountries}" var="c" itemValue="#{c.code}"
+                            itemLabel="#{c.name}" />
+                    </h:selectOneMenu>
+                    <h:commandButton value="Filter anwenden" styleClass="btn-primary" />
+                </div>
+            </h:form>
+        </div>
+
+        <h:panelGroup>
+            <div class="card">
+                <div class="card-header">
+                    <h2>
+                        <h:outputText value="Emissionsverlauf für #{publicBean.selectedCountryCode}"
+                            rendered="#{not empty publicBean.selectedCountryCode}" />
+                        <h:outputText value="Globaler Emissionsvergleich"
+                            rendered="#{empty publicBean.selectedCountryCode}" />
+                    </h2>
+                </div>
+                <div style="position: relative; height: 600px; width: 100%;">
+                    <canvas id="emissionChart"></canvas>
+                </div>
+            </div>
+
+            <input type="hidden" id="chartLabels" value="#{publicBean.chartLabelsJson}" />
+            <input type="hidden" id="chartDatasets" value="#{publicBean.chartDatasetsJson}" />
+
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                const labels = JSON.parse(document.getElementById('chartLabels').value);
+                const datasets = JSON.parse(document.getElementById('chartDatasets').value);
+
+                const ctx = document.getElementById('emissionChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                align: 'start',
+                                labels: {
+                                    boxWidth: 12
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                title: {
+                                    display: true,
+                                    text: 'Mt CO2'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Jahr'
+                                }
+                            }
+                        }
+                    }
+                });
+            </script>
+        </h:panelGroup>
+
+        <div class="footer-text">
+            Like Hero To Zero · Eine Nachhaltigkeitsinitiative
+        </div>
+    </div>
+</h:body>
+
+</html>
